@@ -2,34 +2,67 @@
 import cors from 'cors';
 
 const app = express();
-const PORT = 5000;
+// Use Render's dynamically assigned port, or default to 5000 locally
+const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors()); // Allows your frontend to communicate with this server
-app.use(express.json()); // Parses incoming JSON requests
+app.use(cors());
+app.use(express.json());
 
-// Sample data
-let sampleData = [
-    { id: 1, message: "Hello from the backend!" },
-    { id: 2, message: "Separate folders are the way to go." }
+// 🔐 Static Admin Credentials
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "password123";
+const AUTH_TOKEN = "mock-admin-session-token"; 
+
+// 📦 Live Catalog Dataset
+let catalog = [
+    { id: 1, name: "Developer Mech Keyboard", price: 4500 },
+    { id: 2, name: "Wireless Ergonomic Mouse", price: 2200 }
 ];
 
-// 1. GET Route - Send data to frontend
-app.get('/api/data', (req, res) => {
-    res.json(sampleData);
+// Middleware protection guard
+const requireAdmin = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    if (authHeader === AUTH_TOKEN) {
+        next();
+    } else {
+        res.status(401).json({ success: false, error: "Unauthorized access. Admin login required." });
+    }
+};
+
+// 1. PUBLIC ENDPOINT: Get Catalog Items
+app.get('/api/catalog', (req, res) => {
+    res.json(catalog);
 });
 
-// 2. POST Route - Receive data from frontend
-app.post('/api/data', (req, res) => {
-    const newAlert = {
-        id: sampleData.length + 1,
-        message: req.body.message || "Default message"
-    };
+// 2. ADMIN ENDPOINT: Verify Session Login
+app.post('/api/admin/login', (req, res) => {
+    const { username, password } = req.body;
     
-    sampleData.push(newAlert);
-    res.status(201).json({ success: true, updatedData: sampleData });
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        res.json({ success: true, token: AUTH_TOKEN, message: "Welcome back, Admin!" });
+    } else {
+        res.status(401).json({ success: false, error: "Invalid username or password." });
+    }
+});
+
+// 3. PROTECTED ADMIN ENDPOINT: Add Item
+app.post('/api/catalog', requireAdmin, (req, res) => {
+    const { name, price } = req.body;
+    
+    if (!name || !price) {
+        return res.status(400).json({ success: false, error: "Missing product name or price." });
+    }
+
+    const newItem = {
+        id: catalog.length + 1,
+        name: name,
+        price: parseFloat(price)
+    };
+
+    catalog.push(newItem);
+    res.status(201).json({ success: true, updatedCatalog: catalog });
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Backend server running on http://localhost:${PORT}`);
+    console.log(`🚀 Server running on port ${PORT}`);
 });

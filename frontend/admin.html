@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 40px; background: #f8f9fa; color: #333; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h2 { border-bottom: 2px solid #007BFF; padding-bottom: 8px; margin-top: 0; display: flex; justify-content: space-between; align-items: center;}
+        .admin-link { font-size: 14px; color: #007BFF; text-decoration: none; font-weight: normal; }
+        .admin-link:hover { text-decoration: underline; }
+        .item-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #eee; }
+        button { background: #6c757d; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; margin-bottom: 15px; font-weight: bold;}
+        button:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>
+            🏷️ Store Catalog
+            <a href="admin.html" class="admin-link">Admin Portal 🛠️</a>
+        </h2>
+        <button id="loadCatalogBtn">🔄 Refresh Items</button>
+        <div id="catalogContainer">
+            <!-- Catalog rows injected here -->
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
