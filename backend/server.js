@@ -1,8 +1,8 @@
-﻿import express from 'express';
+import express from 'express';
 import cors from 'cors';
 
 const app = express();
-// Use Render's dynamically assigned port, or default to 5000 locally
+// Use dynamic port or default to 5000 locally
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
@@ -63,6 +63,12 @@ app.post('/api/catalog', requireAdmin, (req, res) => {
     res.status(201).json({ success: true, updatedCatalog: catalog });
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-});
+// Only start the local listener if we aren't running in a serverless function environment
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(PORT, () => {
+        console.log(`🚀 Server running on port ${PORT}`);
+    });
+}
+
+// ⚠️ REQUIRED FOR VERCEL SERVERLESS DEPLOYMENTS:
+export default app;
